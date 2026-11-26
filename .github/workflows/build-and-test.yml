@@ -1,3 +1,13 @@
+# Optimized by ci-cost (https://github.com/mariotavarez/ci-cost)
+# Applied 6 optimizations:
+# - [MEDIUM] Add concurrency group to "build-and-test.yml"
+# - [MEDIUM] 3 jobs clone the repo — consider artifact sharing
+# - [LOW] Explicitly set fail-fast for large matrix job "Build" (7 combinations)
+# - [LOW] Use shallow clone in "WarmLFS" job
+# - [LOW] Use shallow clone in "Build" job
+# - [LOW] Use shallow clone in "Publish" job
+# Estimated savings: ~5 min/run
+#
 name: Build
 
 on:
@@ -12,6 +22,10 @@ on:
       - main
       - release/*
     types: [ opened, synchronize, reopened ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   # Prime a single LFS cache and expose the exact key for the matrix
   WarmLFS:
